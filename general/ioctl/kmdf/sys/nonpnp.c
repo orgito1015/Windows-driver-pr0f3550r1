@@ -627,6 +627,14 @@ Return Value:
     if(devExt->FileHandle) {
 
         //
+        // Validate that Length fits in a ULONG before passing to ZwReadFile.
+        //
+        if (Length > MAXULONG) {
+            WdfRequestComplete(Request, STATUS_INVALID_PARAMETER);
+            return;
+        }
+
+        //
         // Set the file position to the beginning of the file.
         //
         position.CurrentByteOffset.QuadPart = 0;
@@ -720,6 +728,14 @@ Return Value:
     devExt = ControlGetData(WdfIoQueueGetDevice(Queue));
 
     if(devExt->FileHandle) {
+
+        //
+        // Validate that Length fits in a ULONG before passing to ZwWriteFile.
+        //
+        if (Length > MAXULONG) {
+            WdfRequestComplete(Request, STATUS_INVALID_PARAMETER);
+            return;
+        }
 
         //
         // Set the file position to the beginning of the file.
@@ -861,7 +877,7 @@ Return Value:
         // Writing to the buffer over-writes the input buffer content
         //
 
-        RtlCopyMemory(outBuf, data, OutputBufferLength);
+        RtlCopyMemory(outBuf, data, OutputBufferLength < datalen ? OutputBufferLength : datalen);
 
         Hexdump((TRACE_LEVEL_VERBOSE,  DBG_IOCTL, "Data to User : %!HEXDUMP!\n",
                         log_xstr(outBuf, (USHORT)datalen)));
@@ -973,7 +989,7 @@ Return Value:
         //
         // Write data to be sent to the user in this buffer
         //
-        RtlCopyMemory(buffer, data, OutputBufferLength);
+        RtlCopyMemory(buffer, data, OutputBufferLength < datalen ? OutputBufferLength : datalen);
 
         Hexdump((TRACE_LEVEL_VERBOSE,  DBG_IOCTL, "Data to User : %!HEXDUMP!\n",
                         log_xstr(buffer, (USHORT)datalen)));
@@ -1024,7 +1040,7 @@ Return Value:
             //
             // Write to the buffer in any arbitrary context.
             //
-            RtlCopyMemory(outBuf, data, outBufLength);
+            RtlCopyMemory(outBuf, data, outBufLength < datalen ? outBufLength : datalen);
 
             Hexdump((TRACE_LEVEL_VERBOSE,  DBG_IOCTL, "Data to User : %!HEXDUMP!\n",
                             log_xstr(outBuf, (USHORT)datalen)));

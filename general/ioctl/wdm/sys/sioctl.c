@@ -344,7 +344,7 @@ Return Value:
         // Write to the buffer over-writes the input buffer content
         //
 
-        RtlCopyBytes(outBuf, data, outBufLength);
+        RtlCopyBytes(outBuf, data, outBufLength < datalen ? outBufLength : datalen);
 
         SIOCTL_KDPRINT(("\tData to User : "));
         PrintChars(outBuf, datalen  );
@@ -539,7 +539,7 @@ Return Value:
         // Write to the buffer
         //
 
-        RtlCopyBytes(buffer, data, outBufLength);
+        RtlCopyBytes(buffer, data, outBufLength < datalen ? outBufLength : datalen);
 
         SIOCTL_KDPRINT(("\tData to User : %s\n", buffer));
         PrintChars(buffer, datalen);
@@ -652,7 +652,7 @@ Return Value:
         // Write data to be sent to the user in this buffer
         //
 
-        RtlCopyBytes(buffer, data, outBufLength);
+        RtlCopyBytes(buffer, data, outBufLength < datalen ? outBufLength : datalen);
 
         SIOCTL_KDPRINT(("\tData to User : "));
         PrintChars(buffer, datalen);
